@@ -14,3 +14,4 @@ dist/
 local.properties
 *.apk
 *.log
+.release/
