@@ -1,0 +1,78 @@
+{
+  "api": "mtop.taobao.idlemtopsearch.pc.search",
+  "v": "1.0",
+  "ret": [
+    "SUCCESS::调用成功"
+  ],
+  "data": {
+    "totalCount": 3,
+    "resultList": [
+      {
+        "data": {
+          "item": {
+            "main": {
+              "exContent": {
+                "itemId": "789456123012",
+                "title": "望都县城 上门喂猫三天 有偿",
+                "userNick": "小鱼干",
+                "soldPrice": "¥30",
+                "picUrl": "//img.alicdn.com/a.jpg",
+                "city": "保定",
+                "createTime": "1764900000000"
+              },
+              "clickParam": {
+                "args": {
+                  "itemid": "789456123012"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "data": {
+          "item": {
+            "main": {
+              "exContent": {
+                "itemId": "789456123013",
+                "title": "广州天河 接送孩子上下学",
+                "userNick": "阿强",
+                "soldPrice": "50",
+                "picUrl": "//img.alicdn.com/b.jpg",
+                "city": "广州",
+                "createTime": "1764900000000"
+              },
+              "clickParam": {
+                "args": {
+                  "itemid": "789456123013"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "data": {
+          "item": {
+            "main": {
+              "exContent": {
+                "itemId": "789456123014",
+                "title": "望都 求购二手电动车 汽车保养用品",
+                "userNick": "车友",
+                "soldPrice": "100",
+                "picUrl": "",
+                "city": "保定",
+                "createTime": "1764900000000"
+              },
+              "clickParam": {
+                "args": {
+                  "itemid": "789456123014"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

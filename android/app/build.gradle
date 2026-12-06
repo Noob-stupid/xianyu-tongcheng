@@ -1,0 +1,66 @@
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
+
+def repoRoot = new File(project.projectDir, "../..").canonicalFile
+def pySrcDir = new File(repoRoot, "app").canonicalPath
+def webSrcDir = new File(repoRoot, "app/server/static")
+def webGenDir = new File(layout.buildDirectory.get().asFile, "generated/web")
+
+tasks.register("syncWebAssets", Sync) {
+    from(webSrcDir)
+    into(new File(webGenDir, "web"))
+}
+
+android {
+    namespace 'com.wangdu.fishmsget'
+    compileSdk 34
+    buildToolsVersion "34.0.0"
+
+    defaultConfig {
+        applicationId "com.wangdu.fishmsget"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "0.1.0"
+        ndk {
+            abiFilters "arm64-v8a", "armeabi-v7a"
+        }
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs += [webGenDir]
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = "3.11"
+        buildPython "E:\\python314\\python.exe"
+        pyc {
+            src = false
+        }
+    }
+    sourceSets {
+        getByName("main") {
+            srcDir pySrcDir
+        }
+    }
+}
+
+tasks.matching { it.name == "mergeDebugAssets" || it.name == "mergeReleaseAssets" }
+    .configureEach { dependsOn tasks.named("syncWebAssets") }

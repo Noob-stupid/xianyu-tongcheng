@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffb300">
+<title>望都同城求助</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">望</div>
+      <div class="brand-text">
+        <h1>望都同城求助</h1>
+        <p id="brand-sub">闲鱼 · 最新代办求助</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-refresh" class="icon-btn" title="抓取最新">刷新</button>
+      <button id="btn-msg" class="icon-btn" title="筛私信">筛消息</button>
+      <button id="btn-settings" class="icon-btn" title="设置">设置</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="searchbox">
+      <span class="sicon">搜</span>
+      <input id="q" type="search" placeholder="搜标题 / 地点 / 关键词" autocomplete="off">
+      <button id="q-clear" class="qclear" hidden>清</button>
+    </div>
+    <div class="chips" id="views"></div>
+    <div class="chips subchips" id="dists"></div>
+    <div class="chips subchips" id="cats"></div>
+    <div class="chips subchips" id="times"></div>
+  </div>
+
+  <div id="strip" class="strip" hidden>
+    <div class="strip-top">
+      <span id="strip-text">正在抓取…</span>
+      <span id="strip-pct"></span>
+    </div>
+    <div class="bar"><i id="strip-bar"></i></div>
+  </div>
+
+  <div id="notice" class="notice" hidden>
+    <b id="notice-title"></b>
+    <p id="notice-body"></p>
+    <div class="row-btns">
+      <button id="notice-login" class="btn primary sm" hidden>用闲鱼账号登录</button>
+      <button id="notice-btn" class="btn ghost" hidden>去设置</button>
+    </div>
+  </div>
+
+  <main id="list" class="list"></main>
+  <div id="empty" class="empty" hidden>
+    <div class="empty-mark">望</div>
+    <h2>还没有数据</h2>
+    <p id="empty-tip">先到设置里粘贴闲鱼 Cookie，再点右上角「刷新」抓一次。</p>
+    <button id="empty-login" class="btn primary" hidden>用闲鱼账号登录</button>
+    <button id="empty-btn" class="btn ghost">去设置</button>
+  </div>
+  <div id="more" class="more" hidden><button id="btn-more" class="btn ghost">加载更多</button></div>
+</div>
+
+<div id="mask" class="mask" hidden></div>
+
+<section id="sheet-detail" class="sheet" hidden>
+  <div class="sheet-head">
+    <span class="sheet-title">详情</span>
+    <button class="close" data-close="detail">关闭</button>
+  </div>
+  <div class="sheet-body" id="detail-body"></div>
+</section>
+
+<section id="sheet-settings" class="sheet" hidden>
+  <div class="sheet-head">
+    <span class="sheet-title">设置</span>
+    <button class="close" data-close="settings">关闭</button>
+  </div>
+  <div class="sheet-body">
+    <div class="field">
+      <label>闲鱼 Cookie（或整段「复制为 cURL」）</label>
+      <div class="hint" id="cookie-state">未配置</div>
+      <textarea id="f-cookie" rows="3" placeholder="在 goofish.com 登录后：F12 → Network → 任意一次搜索请求 → 右键 Copy as cURL，整段粘进来即可"></textarea>
+      <div class="row-btns">
+        <button id="btn-login" class="btn primary sm" hidden>用闲鱼账号登录（自动取 Cookie）</button>
+        <button id="btn-cookie" class="btn ghost sm">导入 Cookie</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>搜索关键词（每行一个）</label>
+      <textarea id="f-keywords" rows="6"></textarea>
+    </div>
+
+    <div class="field">
+      <label>同城地区（用闲鱼自带的地区筛选）</label>
+      <div class="grid3">
+        <input id="f-province" placeholder="河北">
+        <input id="f-city" placeholder="保定">
+        <input id="f-area" placeholder="望都县（可空）">
+      </div>
+      <p class="hint">直接让闲鱼只返回这个地区的帖子，不用在关键词里加「望都」。区县建议留空：望都帖子太少，按保定收、望都的排最前面更实用。</p>
+      <div class="grid2">
+        <div>
+          <label class="mini">本地县域词</label>
+          <input id="f-county" placeholder="望都">
+        </div>
+        <div>
+          <label class="mini">本地城市词</label>
+          <input id="f-city-alias" placeholder="保定">
+        </div>
+      </div>
+      <p class="hint">这两个词用来判断帖子正文里的地名，跟上面的地区筛选是两回事。</p>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label>只要县域</label>
+        <select id="f-require-local">
+          <option value="1">县域 + 城市都收</option>
+          <option value="0">不限地区</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>只要多少小时内</label>
+        <input id="f-age" type="number" min="0" step="1" placeholder="96">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>自动刷新</label>
+      <div class="inline">
+        <label class="switch"><input id="f-watch" type="checkbox"> 开着就按下面的间隔自动抓新帖</label>
+        <input id="f-watch-interval" type="number" min="1" step="1" class="short"> 分钟
+      </div>
+      <p class="hint">频率越高越容易触发闲鱼风控（滑块验证），建议 3 分钟以上。</p>
+    </div>
+
+    <details class="adv">
+      <summary>高级</summary>
+      <div class="grid2">
+        <div class="field">
+          <label>每页条数</label>
+          <input id="f-rows" type="number" min="10" max="60">
+        </div>
+        <div class="field">
+          <label>每个词抓几页</label>
+          <input id="f-pages" type="number" min="1" max="10">
+        </div>
+        <div class="field">
+          <label>请求间隔（秒）</label>
+          <input id="f-interval" type="number" min="0.5" step="0.5">
+        </div>
+        <div class="field">
+          <label>定位（纬度,经度）</label>
+          <input id="f-gps" placeholder="38.7095,115.1545">
+        </div>
+      </div>
+      <p class="hint">填了「区县」就按区县筛；要更严格可以再填搜索半径，不给就按地区名筛。</p>
+    </details>
+
+    <div class="sheet-actions">
+      <button id="btn-save" class="btn primary">保存设置</button>
+      <button id="btn-export" class="btn ghost">导出 CSV</button>
+      <button id="btn-test-notify" class="btn ghost">测试通知</button>
+    </div>
+    <p class="hint foot" id="foot-meta"></p>
+  </div>
+</section>
+
+<section id="sheet-msg" class="sheet" hidden>
+  <div class="sheet-head">
+    <span class="sheet-title">筛私信 / 留言</span>
+    <button class="close" data-close="msg">关闭</button>
+  </div>
+  <div class="sheet-body">
+    <div class="field">
+      <label>把客户发来的消息粘进来（一行一条，最多 50 条）</label>
+      <textarea id="m-text" rows="6" placeholder="例：
+明天下午能来喂猫吗，我家在望都县XX小区
+加微信详聊，先交定金
+同城约，包夜，加V看照片"></textarea>
+      <button id="btn-check" class="btn primary sm">筛一下</button>
+    </div>
+    <div id="m-summary" class="hint"></div>
+    <div id="m-result" class="msg-list"></div>
+  </div>
+</section>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
